@@ -847,6 +847,17 @@
   </div>
 
   <div class="tts-right">
+    <div style="display:flex;align-items:center;gap:0.6rem;">
+      <label for="voiceSelect" class="tts-speed-label" style="margin-right:0.4rem">Voice</label>
+      <select id="voiceSelect" title="Select voice" style="background:transparent;border:1px solid var(--line);color:var(--cream);padding:0.2rem 0.5rem;border-radius:2px;font-family:Lora,serif;">
+        <option>Loading voices…</option>
+      </select>
+      <label for="volume" class="tts-speed-label" style="margin-left:0.6rem">Vol</label>
+      <input id="volume" type="range" min="0" max="1" step="0.05" value="1" style="width:72px;">
+    </div>
+
+    <div style="width:0.6rem"></div>
+
     <span class="tts-speed-label">Speed</span>
     <div class="tts-speed" id="speedBtns">
       <button onclick="setSpeed(0.8)" data-rate="0.8">0.8×</button>
@@ -858,133 +869,151 @@
 </div>
 
 <script>
-// ─── TTS ENGINE ────────────────────────────────────────────
+// ─── TTS ENGINE (paragraph-based queue) ───────────────────
 const synth = window.speechSynthesis;
-let currentChapter = 0;
-let utterance = null;
-let isPaused = false;
-let ttsRate = 1;
-let totalWords = 0;
-let spokenWords = 0;
-
 const chapters = {
   1: { id: 'prose-ch1', label: 'Chapter One — Before Sunrise' },
   2: { id: 'prose-ch2', label: 'Chapter Two — The Price of a Dream' },
   3: { id: 'prose-ch3', label: 'Chapter Three — 11.98' }
 };
 
-function getChapterText(num) {
-  const el = document.getElementById(chapters[num].id);
-  // Get all p elements' text only (skip timing blocks etc)
-  return Array.from(el.querySelectorAll('p'))
-    .map(p => p.innerText.trim())
-    .filter(t => t.length > 0)
-    .join(' ');
+let voiceList = [];
+let currentChapter = 0;
+let queue = [];
+let currentIndex = 0;
+let ttsRate = 1;
+let ttsVolume = 1;
+
+function populateVoices() {
+  voiceList = synth.getVoices().filter(v => /en/.test(v.lang) || /English/.test(v.name));
+  const sel = document.getElementById('voiceSelect');
+  sel.innerHTML = '';
+  if (!voiceList.length) {
+    const opt = document.createElement('option'); opt.textContent = 'No voices found'; sel.appendChild(opt); return;
+  }
+  voiceList.forEach(v => {
+    const o = document.createElement('option');
+    o.value = v.name + '|' + v.lang;
+    o.textContent = v.name + ' (' + v.lang + ')';
+    sel.appendChild(o);
+  });
+  // Pick a natural-sounding voice if available
+  const preferred = voiceList.find(v => /Google|Microsoft|Microsoft Zira|Salli|Joanna|Daniel|Oliver/i.test(v.name)) || voiceList[0];
+  sel.value = preferred.name + '|' + preferred.lang;
+}
+
+function safeText(el) {
+  // Prefer aria-label or data-narration if present
+  return (el.getAttribute('data-narration') || el.innerText || el.textContent || '').trim();
+}
+
+function buildQueue(num) {
+  const container = document.getElementById(chapters[num].id);
+  const nodes = Array.from(container.querySelectorAll('p, .timing'));
+  return nodes.map(n => ({ el: n, text: safeText(n) })).filter(x => x.text.length > 0);
 }
 
 function readChapter(num) {
   stopSpeech();
   currentChapter = num;
-
-  // Update active chapter button
-  [1,2,3].forEach(n => {
-    document.getElementById('btnCh'+n).classList.toggle('active', n === num);
-  });
   document.getElementById('ttsLabel').textContent = chapters[num].label;
-
-  const text = getChapterText(num);
-  const words = text.split(/\s+/);
-  totalWords = words.length;
-  spokenWords = 0;
-  updateProgress(0);
-
-  utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = ttsRate;
-  utterance.lang = 'en-IN';
-
-  utterance.onboundary = (e) => {
-    if (e.name === 'word') {
-      spokenWords++;
-      updateProgress(spokenWords / totalWords * 100);
-    }
-  };
-
-  utterance.onend = () => {
-    setPlayIcon(false);
-    isPaused = false;
-    updateProgress(100);
-    document.getElementById('ttsLabel').textContent = chapters[num].label + ' — done';
-    [1,2,3].forEach(n => document.getElementById('btnCh'+n).classList.remove('active'));
-  };
-
-  utterance.onerror = () => {
-    setPlayIcon(false);
-    isPaused = false;
-  };
-
-  synth.speak(utterance);
-  setPlayIcon(true);
-  isPaused = false;
-
-  // scroll to chapter
+  [1,2,3].forEach(n => document.getElementById('btnCh'+n).classList.toggle('active', n === num));
+  queue = buildQueue(num);
+  if (!queue.length) return;
+  currentIndex = 0;
+  speakNext();
   document.getElementById('ch'+num).scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+function speakNext() {
+  if (currentIndex >= queue.length) {
+    finishChapter();
+    return;
+  }
+  const { el, text } = queue[currentIndex];
+  // highlight
+  clearHighlights();
+  el.classList.add('tts-highlight');
+
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = ttsRate;
+  utter.volume = ttsVolume;
+  const sel = document.getElementById('voiceSelect').value || '';
+  const name = sel.split('|')[0];
+  const v = voiceList.find(voice => voice.name === name);
+  if (v) utter.voice = v;
+  utter.lang = (v && v.lang) ? v.lang : 'en-US';
+
+  utter.onend = () => {
+    updateProgress(((currentIndex + 1) / queue.length) * 100);
+    el.classList.remove('tts-highlight');
+    currentIndex++;
+    // small delay for natural pacing
+    setTimeout(() => { if (!synth.paused) speakNext(); }, 120);
+  };
+  utter.onerror = () => { finishChapter(); };
+
+  synth.speak(utter);
+  setPlayIcon(true);
+}
+
 function togglePlayPause() {
-  if (!utterance && currentChapter === 0) {
-    readChapter(1);
-    return;
-  }
-  if (!utterance) {
-    readChapter(currentChapter || 1);
-    return;
-  }
-  if (synth.speaking && !isPaused) {
-    synth.pause();
-    isPaused = true;
-    setPlayIcon(false);
-  } else if (isPaused) {
-    synth.resume();
-    isPaused = false;
-    setPlayIcon(true);
-  } else {
-    readChapter(currentChapter || 1);
+  if (!synth.speaking && currentChapter === 0) { readChapter(1); return; }
+  if (synth.speaking && !synth.paused) {
+    synth.pause(); setPlayIcon(false);
+  } else if (synth.paused) {
+    synth.resume(); setPlayIcon(true);
+  } else if (!synth.speaking && currentChapter) {
+    // resume from currentIndex
+    speakNext();
   }
 }
 
 function stopSpeech() {
   synth.cancel();
-  isPaused = false;
-  utterance = null;
+  clearHighlights();
   setPlayIcon(false);
   updateProgress(0);
   [1,2,3].forEach(n => document.getElementById('btnCh'+n).classList.remove('active'));
   document.getElementById('ttsLabel').textContent = 'Text to Speech';
+  queue = []; currentIndex = 0; currentChapter = 0;
+}
+
+function finishChapter() {
+  setPlayIcon(false);
+  updateProgress(100);
+  document.getElementById('ttsLabel').textContent = chapters[currentChapter].label + ' — done';
+  [1,2,3].forEach(n => document.getElementById('btnCh'+n).classList.remove('active'));
+  queue = []; currentIndex = 0; currentChapter = 0;
+}
+
+function clearHighlights() {
+  document.querySelectorAll('.tts-highlight').forEach(el => el.classList.remove('tts-highlight'));
 }
 
 function setSpeed(rate) {
   ttsRate = rate;
-  document.querySelectorAll('#speedBtns button').forEach(b => {
-    b.classList.toggle('active-speed', parseFloat(b.dataset.rate) === rate);
-  });
-  if (utterance && synth.speaking) {
-    const ch = currentChapter;
-    const wasAt = spokenWords / totalWords;
-    // re-read from beginning at new rate (browser limitation)
-    readChapter(ch);
-  }
+  document.querySelectorAll('#speedBtns button').forEach(b => b.classList.toggle('active-speed', parseFloat(b.dataset.rate) === rate));
 }
+
+function setVolume(v) { ttsVolume = parseFloat(v); }
 
 function setPlayIcon(playing) {
   document.getElementById('iconPlay').style.display = playing ? 'none' : 'block';
   document.getElementById('iconPause').style.display = playing ? 'block' : 'none';
 }
 
-function updateProgress(pct) {
-  document.getElementById('ttsProgress').style.width = Math.min(100, pct) + '%';
-}
+function updateProgress(pct) { document.getElementById('ttsProgress').style.width = Math.min(100, pct) + '%'; }
 
-// ─── SCROLL REVEALS ────────────────────────────────────────
+// Populate voices when available
+window.speechSynthesis.onvoiceschanged = populateVoices;
+document.addEventListener('DOMContentLoaded', () => {
+  populateVoices();
+  document.getElementById('volume').addEventListener('input', (e) => setVolume(e.target.value));
+  document.getElementById('voiceSelect').addEventListener('change', () => {});
+});
+
+// ─── SCROLL REVEALS ───────────────────────────────────────
 const observer = new IntersectionObserver((entries) => {
   entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
 }, { threshold: 0.08 });

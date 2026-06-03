@@ -1,0 +1,183 @@
+<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US">
+  <!-- Replace voice name with a specific voice available in your TTS engine -->
+  <voice name="en-US-Wavenet-D">
+    <prosody rate="100%" volume="1.0">
+
+      <!-- Chapter One -->
+      <p>
+        The alarm rang at exactly four fifteen in the morning.
+      </p>
+      <p>
+        Arjun turned it off before the second beep could echo through the room.
+      </p>
+      <p>
+        For a few seconds, he remained seated at the edge of his bed, elbows on his knees, staring at the pale blue glow leaking through the curtains. The town outside was still asleep. No buses. No vendors. No temple bells yet.
+      </p>
+      <p>
+        <break time="0.6s"/>
+        Only silence.
+      </p>
+      <p>
+        He exhaled slowly and stood up.
+      </p>
+      <p>
+        The room was small but disciplined — neatly stacked UPSC books on one side, running shoes aligned beneath the table, handwritten schedules pinned beside a calendar crowded with exam dates.
+      </p>
+      <p>
+        Everything in its place. <break time="0.35s"/> Everything under control.
+      </p>
+      <p>
+        Or at least that was what Arjun liked to believe.
+      </p>
+      <p>
+        He opened the window. A cold breeze entered immediately, carrying the smell of wet soil from the previous night's drizzle.
+      </p>
+      <p>
+        <break time="0.8s"/>
+        "Five more minutes…" <break time="0.25s"/>
+      </p>
+      <p>
+        Arjun didn't turn around.
+      </p>
+      <p>
+        "State champions don't get five more minutes."
+      </p>
+      <p>
+        A groan followed. Then a pillow hit the back of his head.
+      </p>
+      <p>
+        He smiled despite himself.
+      </p>
+      <p>
+        Meera slowly rose from the bed like someone returning unwillingly from the dead. Her hair looked like it had survived a cyclone. One eye remained half closed.
+      </p>
+      <p>
+        "You know, one day when you become an IAS officer, I'm filing a complaint against you."
+      </p>
+      <p>
+        Arjun picked up her stopwatch from the table and tossed it toward her.
+      </p>
+      <p>
+        "And what exactly will the complaint say?"
+      </p>
+      <p>
+        "Emotional harassment before sunrise."
+      </p>
+      <p>
+        That earned a quiet laugh from him.
+      </p>
+      <p>
+        It was always like this. Every morning. The same arguments. The same complaints. The same routine. And somehow, neither of them ever got tired of it.
+      </p>
+
+      <break time="1.2s"/>
+
+      <p>
+        By four forty a.m., they were out on the streets.
+      </p>
+      <p>
+        The roads were empty except for stray dogs and the occasional tea stall owner preparing for the day ahead. Orange streetlights stretched across the wet roads like tired stars refusing to disappear.
+      </p>
+      <p>
+        Meera jogged beside him for exactly thirty seconds before suddenly sprinting ahead.
+      </p>
+      <p>
+        "Last one to the gate buys tea!" <break time="0.25s"/>
+        "You started before counting!" <break time="0.25s"/>
+        "That's why I'll win nationals someday!"
+      </p>
+      <p>
+        She laughed while running backward for a second, arms spread dramatically, before turning forward again.
+      </p>
+      <p>
+        Arjun shook his head and ran after her.
+      </p>
+      <p>
+        The sky above them slowly softened from black to deep blue. Then came the first streak of orange. Sunrise.
+      </p>
+      <p>
+        "Look at that," she said, slowing down near the park gate. "People sleep through this every day. Idiots."
+      </p>
+      <p>
+        "You call everyone idiots."
+      </p>
+      <p>
+        "Because most people are."
+      </p>
+      <p>
+        There was something dangerous about Meera's energy. Not dangerous in a bad way. Dangerous because she made life feel too alive.
+      </p>
+
+      <break time="1.2s"/>
+
+      <!-- Chapter Two and Three follow similar structure; include prosody and breaks between paragraphs. -->
+
+      <!-- Chapter Two -->
+      <p>
+        Meera noticed him staring. A dangerous smile appeared instantly.
+      </p>
+      <p>
+        "Oh no. The legend is remembering his glory days."
+      </p>
+      <p>
+        "The Great Arjun Varadhan. District record holder. State-level champion. Terror of lane six."
+      </p>
+      <p>
+        "I was seventeen."
+      </p>
+      <p>
+        "You cried after losing the nationals selection."
+      </p>
+      <p>
+        "I did not cry."
+      </p>
+      <p>
+        The old photograph fluttered slightly in the morning breeze. Young Arjun stood in the center of the frame with a medal around his neck.
+      </p>
+      <p>
+        The kind that woke up before sunrise willingly. The kind that measured life in milliseconds. The kind that turned pain into routine.
+      </p>
+
+      <break time="1.0s"/>
+
+      <!-- Chapter Three -->
+      <p>
+        Meera stared at it. Then at Arjun. Then back at the stopwatch again.
+      </p>
+      <p>
+        "No."
+      </p>
+      <p>
+        The answer never changed. She turned immediately and started walking back toward lane four.
+      </p>
+      <p>
+        The morning air still carried traces of last night's drizzle. Birds occupied the gallery roof. A few athletes trained on the far side of the ground.
+      </p>
+      <p>
+        Coach Ravi stood beside the gallery holding his helmet.
+      </p>
+      <p>
+        "You're chasing the number."
+      </p>
+      <p>
+        "The number is the whole point."
+      </p>
+      <p>
+        "No. The race is the point."
+      </p>
+      <p>
+        The whistle sounded. This time she didn't attack it. She trusted it.
+      </p>
+      <p>
+        Ten meters. Twenty. Thirty. Eighty meters. Ninety. Finish.
+      </p>
+      <p>
+        Eleven point nine eight seconds.
+      </p>
+      <p>
+        Because for the first time in months… the barrier wasn't twelve seconds anymore. It was whatever came next.
+      </p>
+
+    </prosody>
+  </voice>
+</speak>
