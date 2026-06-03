@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beyond the Finish Line</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0b08;
+    --surface: #141210;
+    --track: #1a1713;
+    --gold: #c8a04a;
+    --gold-light: #e8c06a;
+    --gold-faint: rgba(200, 160, 74, 0.12);
+    --cream: #f0e8d5;
+    --muted: #8a7d68;
+    --accent: #d4623a;
+    --line: rgba(200, 160, 74, 0.2);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Lora', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    overflow: hidden;
+  }
+
+  .hero-track {
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(90deg,
+        transparent 0, transparent calc(100% / 9 - 1px),
+        rgba(200,160,74,0.06) calc(100% / 9 - 1px),
+        rgba(200,160,74,0.06) calc(100% / 9)),
+      radial-gradient(ellipse 120% 60% at 50% 80%, rgba(212,98,58,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 80% 40% at 50% 100%, rgba(200,160,74,0.06) 0%, transparent 60%);
+    z-index: 0;
+  }
+
+  .hero-lane-lines {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 200px;
+    background: repeating-linear-gradient(to right,
+      transparent 0, transparent 10%,
+      rgba(200,160,74,0.08) 10%, rgba(200,160,74,0.08) 10.3%,
+      transparent 10.3%, transparent 20%);
+    z-index: 0;
+  }
+
+  .hero-content { position: relative; z-index: 1; max-width: 700px; }
+
+  .chapter-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900;
+    font-style: italic;
+    line-height: 1.0;
+    color: var(--cream);
+    margin-bottom: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.4s forwards;
+  }
+
+  .hero-title em { color: var(--gold); font-style: italic; }
+
+  .hero-subtitle {
+    font-size: 1rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.6s forwards;
+  }
+
+  /* ── BEGIN BUTTON ── */
+  .btn-begin {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2.4rem;
+    background: transparent;
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.85rem;
+    font-style: italic;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.9s forwards;
+    text-decoration: none;
+  }
+
+  .btn-begin:hover {
+    background: var(--gold);
+    color: var(--bg);
+    box-shadow: 0 0 32px rgba(200,160,74,0.25);
+  }
+
+  .btn-begin svg { width: 16px; height: 16px; fill: currentColor; }
+
+  /* ── BOOK ── */
+  .book {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 2rem 10rem;
+  }
+
+  .chapter { padding-top: 6rem; position: relative; }
+
+  .chapter-header { margin-bottom: 3.5rem; position: relative; }
+
+  .chapter-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .chapter-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.2;
+  }
+
+  .chapter-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .chapter-divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--gold), transparent);
+  }
+
+  .chapter-divider-ornament { color: var(--gold); font-size: 1rem; opacity: 0.7; }
+
+  /* ── PROSE ── */
+  .prose p { margin-bottom: 1.4rem; color: var(--cream); opacity: 0.9; }
+  .prose p.short { font-size: 0.95rem; color: var(--muted); line-height: 1.4; margin-bottom: 0.4rem; }
+  .prose p.dialogue {
+    padding-left: 1.5rem;
+    border-left: 2px solid var(--gold-faint);
+    font-style: italic;
+    color: #ddd0b8;
+  }
+  .prose strong { color: var(--gold-light); font-weight: 600; }
+  .prose em { font-style: italic; color: #ddd0b8; }
+
+  .scene-break {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 2.5rem 0;
+    color: var(--gold);
+    opacity: 0.5;
+    letter-spacing: 0.5em;
+    font-size: 0.8rem;
+  }
+
+  /* ── TIMING ── */
+  .timing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    margin: 2.5rem auto;
+    padding: 1.5rem 2.5rem;
+    border: 1px solid var(--line);
+    background: var(--gold-faint);
+    border-radius: 2px;
+    position: relative;
+    max-width: 360px;
+  }
+  .timing::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 15%; right: 15%;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.4;
+  }
+  .timing-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .timing-number.new-record {
+    color: var(--gold-light);
+    text-shadow: 0 0 30px rgba(232,192,106,0.3);
+  }
+  .timing-unit {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.3rem;
+  }
+  .timing-label { font-size: 0.8rem; color: var(--muted); font-style: italic; }
+
+  /* ── CHAPTER SEPARATOR + NEXT BUTTON ── */
+  .chapter-end {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    margin: 5rem 0 0;
+  }
+
+  .chapter-separator {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+  }
+  .sep-line { flex: 1; height: 1px; background: var(--line); }
+  .sep-icon { color: var(--gold); font-size: 1.4rem; opacity: 0.5; }
+
+  .btn-next {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 2rem;
+    background: var(--gold-faint);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.8rem;
+    font-style: italic;
+    letter-spacing: 0.18em;
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s, box-shadow 0.2s;
+    text-decoration: none;
+    border-radius: 1px;
+  }
+  .btn-next:hover {
+    background: var(--gold);
+    color: var(--bg);
+    box-shadow: 0 0 20px rgba(200,160,74,0.2);
+  }
+  .btn-next svg { width: 14px; height: 14px; fill: currentColor; }
+
+  /* ── FINAL QUOTE ── */
+  .final-quote {
+    margin: 4rem 0;
+    padding: 2.5rem 2.5rem;
+    border-left: 3px solid var(--gold);
+    background: linear-gradient(to right, var(--gold-faint), transparent);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.6;
+    position: relative;
+  }
+  .final-quote::before {
+    content: '\201C';
+    position: absolute;
+    top: -0.5rem; left: 1rem;
+    font-size: 5rem;
+    color: var(--gold);
+    opacity: 0.2;
+    line-height: 1;
+    font-family: 'Playfair Display', serif;
+  }
+
+  /* ── TTS BAR ── */
+  .tts-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(13, 11, 8, 0.96);
+    border-top: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.5rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .tts-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tts-chapter-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.72rem;
+    font-style: italic;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    max-width: 180px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tts-icon {
+    color: var(--gold);
+    opacity: 0.6;
+    font-size: 0.9rem;
+  }
+
+  .tts-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tts-btn {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--cream);
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+    padding: 0;
+  }
+  .tts-btn svg { width: 15px; height: 15px; fill: currentColor; pointer-events: none; }
+  .tts-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .tts-btn.active { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+
+  .tts-btn-stop {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    padding: 0;
+  }
+  .tts-btn-stop svg { width: 12px; height: 12px; fill: currentColor; pointer-events: none; }
+  .tts-btn-stop:hover { border-color: var(--accent); color: var(--accent); }
+
+  .tts-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .tts-speed-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .tts-speed {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .tts-speed button {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-family: 'Lora', serif;
+    font-size: 0.7rem;
+    padding: 0.25rem 0.55rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .tts-speed button:hover { border-color: var(--gold); color: var(--gold); }
+  .tts-speed button.active-speed { background: var(--gold-faint); border-color: var(--gold); color: var(--gold); }
+
+  .tts-progress-wrap {
+    flex: 1;
+    min-width: 80px;
+    max-width: 220px;
+    height: 3px;
+    background: rgba(200,160,74,0.15);
+    border-radius: 2px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .tts-progress-fill {
+    height: 100%;
+    background: var(--gold);
+    width: 0%;
+    transition: width 0.3s linear;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 3rem 2rem 5rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+  }
+  footer span { color: var(--gold); opacity: 0.6; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* highlight word being spoken */
+  .tts-highlight { background: rgba(200,160,74,0.22); border-radius: 2px; }
+
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    .book { padding: 0 1.25rem 5rem; }
+    .timing { padding: 1.2rem 1.5rem; }
+    .tts-bar { padding: 0.6rem 1rem; }
+    .tts-chapter-label { max-width: 100px; }
+    .tts-progress-wrap { max-width: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-track"></div>
+  <div class="hero-lane-lines"></div>
+  <div class="hero-content">
+    <p class="chapter-label">A Story of Sacrifice &amp; Speed</p>
+    <h1 class="hero-title">Beyond the<br><em>Finish Line</em></h1>
+    <p class="hero-subtitle">Draft &nbsp;·&nbsp; Chapters I – III</p>
+    <a href="#ch1" class="btn-begin">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      Begin Reading
+    </a>
+  </div>
+</header>
+
+<main class="book">
+
+  <!-- ════════════ CHAPTER 1 ════════════ -->
+  <section class="chapter reveal" id="ch1">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter One</span>
+      <h2 class="chapter-title">Before Sunrise</h2>
+      <div class="chapter-divider">
+        <div class="chapter-divider-line"></div>
+        <span class="chapter-divider-ornament">◆</span>
+      </div>
+    </div>
+    <div class="prose" id="prose-ch1">
+      <p>The alarm rang at exactly 4:15 a.m.</p>
+      <p>Arjun turned it off before the second beep could echo through the room.</p>
+      <p>For a few seconds, he remained seated at the edge of his bed, elbows on his knees, staring at the pale blue glow leaking through the curtains. The town outside was still asleep. No buses. No vendors. No temple bells yet.</p>
+      <p>Only silence.</p>
+      <p>He exhaled slowly and stood up.</p>
+      <p>The room was small but disciplined — neatly stacked UPSC books on one side, running shoes aligned beneath the table, handwritten schedules pinned beside a calendar crowded with exam dates.</p>
+      <p class="short">Everything in its place.</p>
+      <p class="short">Everything under control.</p>
+      <p>Or at least that was what Arjun liked to believe.</p>
+      <p>He opened the window. A cold breeze entered immediately, carrying the smell of wet soil from the previous night's drizzle.</p>
+      <p>Behind him, a muffled voice emerged from under a blanket.</p>
+      <p class="dialogue">"Five more minutes…"</p>
+      <p>Arjun didn't turn around.</p>
+      <p class="dialogue">"State champions don't get five more minutes."</p>
+      <p>A groan followed. Then a pillow hit the back of his head.</p>
+      <p>He smiled despite himself.</p>
+      <p>Meera slowly rose from the bed like someone returning unwillingly from the dead. Her hair looked like it had survived a cyclone. One eye remained half closed.</p>
+      <p class="dialogue">"You know," she muttered, "one day when you become an IAS officer, I'm filing a complaint against you."</p>
+      <p>Arjun picked up her stopwatch from the table and tossed it toward her.</p>
+      <p class="dialogue">"And what exactly will the complaint say?"</p>
+      <p>Meera caught it lazily.</p>
+      <p class="dialogue">"Emotional harassment before sunrise."</p>
+      <p>That earned a quiet laugh from him.</p>
+      <div class="scene-break">· · ·</div>
+      <p>It was always like this. Every morning. The same arguments. The same complaints. The same routine. And somehow, neither of them ever got tired of it.</p>
+      <p>By 4:40 a.m., they were out on the streets.</p>
+      <p>The roads were empty except for stray dogs and the occasional tea stall owner preparing for the day ahead. Orange streetlights stretched across the wet roads like tired stars refusing to disappear.</p>
+      <p>Meera jogged beside him for exactly thirty seconds before suddenly sprinting ahead.</p>
+      <p class="dialogue">"Last one to the gate buys tea!"</p>
+      <p class="dialogue">"You started before counting!"</p>
+      <p class="dialogue">"That's why I'll win nationals someday!"</p>
+      <p>She laughed while running backward for a second, arms spread dramatically, before turning forward again.</p>
+      <p>Arjun shook his head and ran after her.</p>
+      <p>The sky above them slowly softened from black to deep blue. Then came the first streak of orange.</p>
+      <p>Sunrise.</p>
+      <p>Meera loved sunrise more than anything.</p>
+      <p class="dialogue">"Look at that," she said, slowing down near the park gate. "People sleep through this every day. Idiots."</p>
+      <p class="dialogue">"You call everyone idiots."</p>
+      <p class="dialogue">"Because most people are."</p>
+      <p>She grinned.</p>
+      <p>There was something dangerous about Meera's energy. Not dangerous in a bad way. Dangerous because she made life feel too alive. Even at five in the morning. Even during exhaustion. Even when the future looked uncertain. She carried light inside her as if darkness simply couldn't survive near her.</p>
+      <div class="scene-break">· · ·</div>
+      <p>They entered the old public ground where Meera trained every morning. The track was worn out in several places, and weeds pushed through cracks near lane four.</p>
+      <p>She hated it. But she also loved it.</p>
+      <p class="dialogue">"This track is terrible," she complained daily.</p>
+      <p>And daily, she returned to it.</p>
+      <p>Arjun sat on the gallery steps while Meera stretched nearby.</p>
+      <p class="dialogue">"You revised polity yesterday?" she asked. "Economics? Modern history?"</p>
+      <p>Arjun narrowed his eyes.</p>
+      <p class="dialogue">"Are you preparing for UPSC or am I?"</p>
+      <p class="dialogue">"If you become collector, I'm getting VIP tickets everywhere."</p>
+      <p class="dialogue">"You think collectors distribute movie tickets?"</p>
+      <p class="dialogue">"They should."</p>
+      <p>She tied her shoelaces tighter and walked toward the starting line. Then, suddenly serious:</p>
+      <p class="dialogue">"Time me properly."</p>
+      <p>That shift always fascinated him. One second she was chaos. The next second she became an athlete. Focused. Sharp. Fearless.</p>
+      <p>Arjun lifted the stopwatch. Meera lowered herself into position. The world around them remained silent. No crowds. No announcements. No cameras.</p>
+      <p>Only a girl at the starting line, and a brother watching her chase something invisible.</p>
+      <p class="dialogue">"Ready?" he asked softly.</p>
+      <p>Meera looked ahead. Not at him. At the finish line. Always the finish line.</p>
+      <p class="dialogue">"Ready."</p>
+    </div>
+  </section>
+
+  <div class="chapter-end reveal">
+    <div class="chapter-separator">
+      <div class="sep-line"></div>
+      <span class="sep-icon">◇</span>
+      <div class="sep-line"></div>
+    </div>
+    <a href="#ch2" class="btn-next">
+      Next Chapter — The Price of a Dream
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </a>
+  </div>
+
+  <!-- ════════════ CHAPTER 2 ════════════ -->
+  <section class="chapter reveal" id="ch2">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Two</span>
+      <h2 class="chapter-title">The Price of a Dream</h2>
+      <div class="chapter-divider">
+        <div class="chapter-divider-line"></div>
+        <span class="chapter-divider-ornament">◆</span>
+      </div>
+    </div>
+    <div class="prose" id="prose-ch2">
+      <p>Meera noticed him staring. A dangerous smile appeared instantly.</p>
+      <p class="dialogue">"Oh no. The legend is remembering his glory days."</p>
+      <p class="dialogue">"The Great Arjun Varadhan. District record holder. State-level champion. Terror of lane six."</p>
+      <p class="dialogue">"I was seventeen."</p>
+      <p class="dialogue">"You cried after losing the nationals selection."</p>
+      <p class="dialogue">"I did not cry."</p>
+      <p class="dialogue">"You stared at a wall for three days."</p>
+      <p class="dialogue">"That's different."</p>
+      <p>Meera grinned proudly, wiping sweat from her forehead with the edge of her sleeve.</p>
+      <p>For a moment, neither of them spoke. The old photograph fluttered slightly in the morning breeze. Young Arjun stood in the center of the frame with a medal around his neck, shoulders straight, eyes burning with the kind of confidence only athletes understood. Not arrogance. <em>Hunger.</em></p>
+      <p class="short">The kind that woke up before sunrise willingly.</p>
+      <p class="short">The kind that measured life in milliseconds.</p>
+      <p class="short">The kind that turned pain into routine.</p>
+      <div class="scene-break">· · ·</div>
+      <p class="dialogue">"You know," she said quietly, "Coach Ravi still talks about you."</p>
+      <p class="dialogue">"That man talks too much."</p>
+      <p class="dialogue">"He said nobody could catch you in the last hundred meters."</p>
+      <p class="dialogue">"He exaggerates."</p>
+      <p class="dialogue">"He said your starts were terrible but your finish was scary."</p>
+      <p>A faint smile escaped before Arjun could stop it. That part was true.</p>
+      <p>He had never been explosive at the beginning. Others usually overtook him early. But somewhere near the finish line, something inside him always changed. As if losing simply wasn't acceptable to his body.</p>
+      <p class="dialogue">"So why'd you stop?"</p>
+      <p>The question came casually. But Arjun felt it land heavily.</p>
+      <p>The wind moved softly through the empty ground. Far away, a whistle echoed from another practice field. He stared at the track for a long moment before answering.</p>
+      <p class="dialogue">"When Appa died," he said quietly, "you were ten."</p>
+      <p>Meera's expression softened slightly.</p>
+      <p class="dialogue">"You used to cry every night before sleeping."</p>
+      <p class="dialogue">"I thought you didn't know."</p>
+      <p class="dialogue">"I knew."</p>
+      <div class="scene-break">· · ·</div>
+      <p class="dialogue">"You wanted spikes after that district race. The white ones. With blue stripes. They were too expensive."</p>
+      <p>Silence. Not awkward. Not painful. Just honest.</p>
+      <p class="dialogue">"I had enough money for one thing back then. My state camp travel… or your training."</p>
+      <p class="dialogue">"You never told me that."</p>
+      <p class="dialogue">"You were a child."</p>
+      <p class="dialogue">"So?"</p>
+      <p class="dialogue">"So you didn't need guilt along with grief."</p>
+      <p>The words settled heavily between them. For the first time that morning, Meera had nothing clever to say.</p>
+      <p class="dialogue">"I thought it was temporary," he admitted. "One year maybe. I figured I'd come back later."</p>
+      <p class="dialogue">"But you never did."</p>
+      <p>He smiled faintly.</p>
+      <p class="dialogue">"Then you started winning."</p>
+      <p>Meera stared at him silently.</p>
+      <p class="short">First district.</p>
+      <p class="short">Then state qualifiers.</p>
+      <p class="short">Then podium finishes.</p>
+      <p>Every word carried quiet pride.</p>
+      <p class="dialogue">"You ran faster every year."</p>
+      <p>The sunrise spread slowly across the track now, touching the faded white lane markings.</p>
+      <p class="dialogue">"You know what scared me the most?" he asked. "That one day… you'd stop believing you could make it."</p>
+      <p>Her eyes widened a little. Because suddenly she understood. He hadn't quit because he failed. He quit because somebody had to keep one dream alive. And between the two of them, Meera's fire had always burned brighter.</p>
+      <p>Arjun stood up slowly and tossed the stopwatch toward her again.</p>
+      <p class="dialogue">"So," he said calmly, "are you running another round or giving emotional speeches till sunrise?"</p>
+      <p>Meera caught the stopwatch instinctively. For a second, her eyes looked suspiciously wet. But then she smirked.</p>
+      <p class="dialogue">"One more round."</p>
+      <p class="dialogue">"That's what I thought."</p>
+      <p>She walked back toward lane four. This time more serious than before. More determined. As if the track itself had heard everything.</p>
+      <p>Arjun watched her settle into position again.</p>
+      <p class="short">Hands on the ground.</p>
+      <p class="short">Eyes forward.</p>
+      <p class="short">Breathing steady.</p>
+      <p>And suddenly he saw it clearly. Not the state meet. Not nationals. Not medals. He saw a little girl in oversized running shoes refusing to stop after falling during practice. Again. And again. And again.</p>
+      <p><strong>Willpower.</strong> That was always Meera's real talent. Not speed.</p>
+      <p>The whistle blew from the far side of the ground. Meera pushed forward like an arrow released from years of sacrifice. And Arjun clicked the stopwatch with the same focus he once used for his own races.</p>
+    </div>
+  </section>
+
+  <div class="chapter-end reveal">
+    <div class="chapter-separator">
+      <div class="sep-line"></div>
+      <span class="sep-icon">◇</span>
+      <div class="sep-line"></div>
+    </div>
+    <a href="#ch3" class="btn-next">
+      Next Chapter — 11.98
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </a>
+  </div>
+
+  <!-- ════════════ CHAPTER 3 ════════════ -->
+  <section class="chapter reveal" id="ch3">
+    <div class="chapter-header">
+      <span class="chapter-number">Chapter Three</span>
+      <h2 class="chapter-title">11.98</h2>
+      <div class="chapter-divider">
+        <div class="chapter-divider-line"></div>
+        <span class="chapter-divider-ornament">◆</span>
+      </div>
+    </div>
+    <div class="prose" id="prose-ch3">
+      <div class="timing reveal">
+        <div>
+          <div class="timing-number">12.28</div>
+          <div class="timing-unit">seconds</div>
+        </div>
+        <div class="timing-label">First attempt<br>of the morning</div>
+      </div>
+      <p>Meera stared at it. Then at Arjun. Then back at the stopwatch again.</p>
+      <p class="dialogue">"No."</p>
+      <p>The answer never changed. She turned immediately and started walking back toward lane four.</p>
+      <p>The same lane. Always lane four. The lane she complained about every day. The lane she somehow loved more than anything.</p>
+      <p>The morning air still carried traces of last night's drizzle. Birds occupied the gallery roof. A few athletes trained on the far side of the ground. Most of the town was still asleep. Meera had already started fighting with numbers.</p>
+      <div class="timing reveal">
+        <div>
+          <div class="timing-number">12.14</div>
+          <div class="timing-unit">seconds</div>
+        </div>
+        <div class="timing-label">Better.<br>Not enough.</div>
+      </div>
+      <p>Meera didn't even ask. She already knew.</p>
+      <p class="dialogue">"Again."</p>
+      <p>A familiar voice arrived from behind.</p>
+      <p class="dialogue">"You're running angry."</p>
+      <p>Both turned. Coach Ravi stood beside the gallery holding his helmet. The old motorcycle rested nearby. Nobody had heard him arrive.</p>
+      <p>The old coach looked at the numbers. Then handed the stopwatch back.</p>
+      <p class="dialogue">"You're chasing the number."</p>
+      <p class="dialogue">"The number is the whole point."</p>
+      <p class="dialogue">"No. The race is the point."</p>
+      <div class="scene-break">· · ·</div>
+      <p>The old coach sat beside Arjun. Silence settled comfortably. The kind built over years. Fifteen years. That was how long Coach Ravi had known Arjun. The same for Shruthi. The old man had coached both of them before Meera ever stepped onto a track.</p>
+      <p>The old coach smiled faintly. A dangerous sign. Meera noticed immediately.</p>
+      <p class="dialogue">"Oh no."</p>
+      <p class="dialogue">"Oh yes."</p>
+      <p class="dialogue">"Coach."</p>
+      <p class="dialogue">"You were ten."</p>
+      <p>Arjun laughed. <em>The story. Again.</em></p>
+      <p>Back then Arjun was seventeen. Fresh from breaking the district 200-meter record. Every athlete in the district suddenly knew his name — which according to Meera had made him unbearable.</p>
+      <p>Then Meera arrived. Carrying biscuits.</p>
+      <p class="dialogue">"Sports nutrition," she defended immediately. Nobody believed her.</p>
+      <p>Coach Ravi pointed toward lane four. Ananya was training. A district medalist. Fourteen years old. Disciplined. Fast. The kind of athlete coaches trusted.</p>
+      <p>Then there was Meera. Ten years old. Hair barely tied. Shoes too large. Confidence completely unreasonable.</p>
+      <p class="dialogue">"This idiot wanted to race her."</p>
+      <p class="dialogue">"I did not."</p>
+      <p class="dialogue">"You absolutely did."</p>
+      <div class="scene-break">· · ·</div>
+      <p>Ananya ran first. 14.81. Good timing. Strong timing. Exactly what everyone expected. Then Meera ran. The first attempt looked terrible — no technique, no patience, just raw speed.</p>
+      <div class="timing reveal">
+        <div>
+          <div class="timing-number">14.74</div>
+          <div class="timing-unit">seconds</div>
+        </div>
+        <div class="timing-label">Ten years old.<br>Nobody spoke.</div>
+      </div>
+      <p>Coach Ravi checked again. Coincidences happened. So he made her run again.</p>
+      <div class="timing reveal">
+        <div>
+          <div class="timing-number">14.56</div>
+          <div class="timing-unit">seconds</div>
+        </div>
+        <div class="timing-label">Third run.<br>Everybody watched.</div>
+      </div>
+      <p>A quarter of a second faster. At ten years old. Against a district medalist four years older. Even now he remembered the feeling. Not excitement. <em>Responsibility.</em></p>
+      <p>Potential was expensive. Potential demanded years. Years of sacrifice. Years of discipline. Years of disappointment.</p>
+      <p class="dialogue">"Do you remember what I told you?"</p>
+      <p>She nodded immediately. Some moments never left.</p>
+      <p class="dialogue">"Come back tomorrow."</p>
+      <p>That was all. Not champion. Not prodigy. Just four words. <em>Come back tomorrow.</em> Eight years later she was still doing exactly that.</p>
+      <div class="scene-break">· · ·</div>
+      <p>The memory faded. The present returned. Coach Ravi pointed toward lane four.</p>
+      <p class="dialogue">"Run."</p>
+      <div class="timing reveal">
+        <div>
+          <div class="timing-number">12.05</div>
+          <div class="timing-unit">seconds</div>
+        </div>
+        <div class="timing-label">Closer.<br>But not enough.</div>
+      </div>
+      <p>A familiar voice echoed from the outer lane.</p>
+      <p class="dialogue">"Still slow."</p>
+      <p>Shruthi. Grey track pants. Black running jacket. Hair tied back. Midway through her morning routine. She had already completed six laps. Six more remained. The track still belonged to her.</p>
+      <div class="scene-break">· · ·</div>
+      <p class="dialogue">"You're running like somebody afraid not to."</p>
+      <p>Silence. The words landed. Because they were true.</p>
+      <p>Coach Ravi stood.</p>
+      <p class="dialogue">"Last one."</p>
+      <p>No speech. No motivation. No dramatic coaching. Just certainty.</p>
+      <p>Meera walked toward lane four. Hands on the track. Eyes forward. The world disappeared. No district meet. No state meet. No expectations. No stopwatch.</p>
+      <p>Only the race.</p>
+      <p>The whistle sounded. This time she didn't attack it. She trusted it.</p>
+      <p class="short">Ten meters.</p>
+      <p class="short">Twenty.</p>
+      <p class="short">Thirty.</p>
+      <p>Arjun saw it first. Relaxed shoulders. Clean turnover. No panic. Shruthi saw it next. The rhythm. The confidence. The same stubborn little girl who never accepted defeat.</p>
+      <p>Coach Ravi saw something else. <strong>Control.</strong> The one thing talent could never guarantee.</p>
+      <p class="short">Eighty meters.</p>
+      <p class="short">Ninety.</p>
+      <p class="short">Finish.</p>
+      <div class="timing reveal">
+        <div>
+          <div class="timing-number new-record">11.98</div>
+          <div class="timing-unit">seconds</div>
+        </div>
+        <div class="timing-label">Nobody moved.<br>The number looked unreal.</div>
+      </div>
+      <p>Coach Ravi looked at the display. Then at Meera. Then back again. A small nod. Nothing more.</p>
+      <p class="dialogue">"Good."</p>
+      <p>That was all. Yet somehow it felt bigger than applause.</p>
+      <p>Arjun smiled. Because he knew how much it had cost. Shruthi smiled. Because she remembered the ten-year-old who refused to lose three races in a row.</p>
+      <p>And Meera smiled.</p>
+      <div class="final-quote reveal">
+        Because for the first time in months… the barrier wasn't twelve seconds anymore. It was whatever came next.
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>◆</span> &nbsp; <em>Beyond the Finish Line</em> &nbsp;·&nbsp; Draft &nbsp;<span>◆</span>
+</footer>
+
+<!-- ── TTS BAR ── -->
+<div class="tts-bar" id="ttsBar">
+  <div class="tts-left">
+    <span class="tts-icon">♪</span>
+    <span class="tts-chapter-label" id="ttsLabel">Text to Speech</span>
+  </div>
+
+  <div class="tts-controls">
+    <!-- Read Ch 1 -->
+    <button class="tts-btn" id="btnCh1" title="Read Chapter 1" onclick="readChapter(1)">
+      <svg viewBox="0 0 24 24"><text y="18" font-size="13" font-family="serif">I</text></svg>
+    </button>
+    <!-- Read Ch 2 -->
+    <button class="tts-btn" id="btnCh2" title="Read Chapter 2" onclick="readChapter(2)">
+      <svg viewBox="0 0 24 24"><text y="18" font-size="11" font-family="serif">II</text></svg>
+    </button>
+    <!-- Read Ch 3 -->
+    <button class="tts-btn" id="btnCh3" title="Read Chapter 3" onclick="readChapter(3)">
+      <svg viewBox="0 0 24 24"><text y="18" font-size="10" font-family="serif">III</text></svg>
+    </button>
+
+    <div style="width:1px;height:24px;background:var(--line);margin:0 0.2rem;"></div>
+
+    <!-- Play / Pause -->
+    <button class="tts-btn" id="btnPlayPause" title="Play / Pause" onclick="togglePlayPause()">
+      <svg id="iconPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="iconPause" viewBox="0 0 24 24" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    </button>
+
+    <!-- Stop -->
+    <button class="tts-btn-stop" title="Stop" onclick="stopSpeech()">
+      <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+    </button>
+  </div>
+
+  <!-- Progress -->
+  <div class="tts-progress-wrap" id="ttsProgressWrap" title="Progress">
+    <div class="tts-progress-fill" id="ttsProgress"></div>
+  </div>
+
+  <div class="tts-right">
+    <span class="tts-speed-label">Speed</span>
+    <div class="tts-speed" id="speedBtns">
+      <button onclick="setSpeed(0.8)" data-rate="0.8">0.8×</button>
+      <button onclick="setSpeed(1)" data-rate="1" class="active-speed">1×</button>
+      <button onclick="setSpeed(1.3)" data-rate="1.3">1.3×</button>
+      <button onclick="setSpeed(1.6)" data-rate="1.6">1.6×</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── TTS ENGINE ────────────────────────────────────────────
+const synth = window.speechSynthesis;
+let currentChapter = 0;
+let utterance = null;
+let isPaused = false;
+let ttsRate = 1;
+let totalWords = 0;
+let spokenWords = 0;
+
+const chapters = {
+  1: { id: 'prose-ch1', label: 'Chapter One — Before Sunrise' },
+  2: { id: 'prose-ch2', label: 'Chapter Two — The Price of a Dream' },
+  3: { id: 'prose-ch3', label: 'Chapter Three — 11.98' }
+};
+
+function getChapterText(num) {
+  const el = document.getElementById(chapters[num].id);
+  // Get all p elements' text only (skip timing blocks etc)
+  return Array.from(el.querySelectorAll('p'))
+    .map(p => p.innerText.trim())
+    .filter(t => t.length > 0)
+    .join(' ');
+}
+
+function readChapter(num) {
+  stopSpeech();
+  currentChapter = num;
+
+  // Update active chapter button
+  [1,2,3].forEach(n => {
+    document.getElementById('btnCh'+n).classList.toggle('active', n === num);
+  });
+  document.getElementById('ttsLabel').textContent = chapters[num].label;
+
+  const text = getChapterText(num);
+  const words = text.split(/\s+/);
+  totalWords = words.length;
+  spokenWords = 0;
+  updateProgress(0);
+
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = ttsRate;
+  utterance.lang = 'en-IN';
+
+  utterance.onboundary = (e) => {
+    if (e.name === 'word') {
+      spokenWords++;
+      updateProgress(spokenWords / totalWords * 100);
+    }
+  };
+
+  utterance.onend = () => {
+    setPlayIcon(false);
+    isPaused = false;
+    updateProgress(100);
+    document.getElementById('ttsLabel').textContent = chapters[num].label + ' — done';
+    [1,2,3].forEach(n => document.getElementById('btnCh'+n).classList.remove('active'));
+  };
+
+  utterance.onerror = () => {
+    setPlayIcon(false);
+    isPaused = false;
+  };
+
+  synth.speak(utterance);
+  setPlayIcon(true);
+  isPaused = false;
+
+  // scroll to chapter
+  document.getElementById('ch'+num).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function togglePlayPause() {
+  if (!utterance && currentChapter === 0) {
+    readChapter(1);
+    return;
+  }
+  if (!utterance) {
+    readChapter(currentChapter || 1);
+    return;
+  }
+  if (synth.speaking && !isPaused) {
+    synth.pause();
+    isPaused = true;
+    setPlayIcon(false);
+  } else if (isPaused) {
+    synth.resume();
+    isPaused = false;
+    setPlayIcon(true);
+  } else {
+    readChapter(currentChapter || 1);
+  }
+}
+
+function stopSpeech() {
+  synth.cancel();
+  isPaused = false;
+  utterance = null;
+  setPlayIcon(false);
+  updateProgress(0);
+  [1,2,3].forEach(n => document.getElementById('btnCh'+n).classList.remove('active'));
+  document.getElementById('ttsLabel').textContent = 'Text to Speech';
+}
+
+function setSpeed(rate) {
+  ttsRate = rate;
+  document.querySelectorAll('#speedBtns button').forEach(b => {
+    b.classList.toggle('active-speed', parseFloat(b.dataset.rate) === rate);
+  });
+  if (utterance && synth.speaking) {
+    const ch = currentChapter;
+    const wasAt = spokenWords / totalWords;
+    // re-read from beginning at new rate (browser limitation)
+    readChapter(ch);
+  }
+}
+
+function setPlayIcon(playing) {
+  document.getElementById('iconPlay').style.display = playing ? 'none' : 'block';
+  document.getElementById('iconPause').style.display = playing ? 'block' : 'none';
+}
+
+function updateProgress(pct) {
+  document.getElementById('ttsProgress').style.width = Math.min(100, pct) + '%';
+}
+
+// ─── SCROLL REVEALS ────────────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
